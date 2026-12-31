@@ -358,7 +358,7 @@ function createDashboard() {
    LOGOUT
    ========================================================= */
 
-async function handleLogout() {
+ /* =========================================================    LOGOUT — REVERSE DEPTH ZOOM ANIMATION    ========================================================= */  async function handleLogout() {    // Start dashboard zoom-out   document.body.classList.add("dashboard-exit");    // Wait for animation   await new Promise(resolve => setTimeout(resolve, 650));    // Sign out from Supabase   if (supabaseClient) {     await supabaseClient.auth.signOut();   }    // Clear current session data   currentUser = null;   currentProfile = null;   allRows = [];    // Return to login screen   createLoginScreen();    // Start reverse vineyard/login reveal   document.body.classList.add("login-return");    // Remove animation classes after completion   setTimeout(() => {     document.body.classList.remove("login-return");   }, 1200); } {
   if (supabaseClient) {
     await supabaseClient.auth.signOut();
   }
