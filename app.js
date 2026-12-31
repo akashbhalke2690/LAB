@@ -101,42 +101,30 @@ function hideMessage() {
 
 function createLoginScreen() {
   document.body.classList.add("login-shell");
+  document.body.classList.remove("dashboard-enter");
   document.body.innerHTML = `
     <main class="login-stage">
-      <section class="login-card" aria-label="Fratelli laboratory sign in">
-        <div class="login-brand">
-          <img src="assets/fratelli-logo.png" alt="Fratelli Vineyards logo">
-          <p class="login-kicker">THA AKLUJ · LABORATORY PORTAL</p>
-        </div>
-        <div class="login-heading">
-          <span class="login-flourish">⚗</span>
-          <h1>Welcome Back</h1>
-          <p>Access Your Laboratory Analysis</p>
-        </div>
-        <form id="loginForm" class="login-form">
-          <label class="login-field">
-            <span class="field-icon" aria-hidden="true">♙</span>
-            <input id="username" type="text" placeholder="Enter your employee ID"
-                   autocomplete="username" required>
-          </label>
-          <label class="login-field">
-            <span class="field-icon lock-icon" aria-hidden="true">▣</span>
-            <input id="password" type="password" placeholder="Enter your password"
-                   autocomplete="current-password" required>
-            <button class="password-toggle" id="togglePassword" type="button"
+      <section class="login-artwork" aria-label="Fratelli Vineyards laboratory login">
+        <img class="login-art-image" src="assets/login-art.png" alt="Fratelli Vineyards laboratory portal">
+        <form id="loginForm" class="login-form-overlay" aria-label="Sign in">
+          <label class="visually-hidden" for="username">Employee ID</label>
+          <input id="username" class="art-input employee-input" type="text"
+                 placeholder="Enter your employee ID" autocomplete="username" required>
+          <label class="visually-hidden" for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" class="art-input password-input" type="password"
+                   placeholder="Enter your password" autocomplete="current-password" required>
+            <button class="art-password-toggle" id="togglePassword" type="button"
                     aria-label="Show password" title="Show password">◉</button>
-          </label>
-          <div class="login-options">
-            <label class="remember-option"><input id="rememberId" type="checkbox"> <span>Remember ID</span></label>
-            <span class="forgot-note">Forgot password? Contact your administrator.</span>
           </div>
-          <button id="loginButton" class="sign-in-button" type="submit">
-            <span aria-hidden="true">↪</span> SIGN IN
+          <label class="remember-hit-area" aria-label="Remember me">
+            <input id="rememberId" type="checkbox">
+          </label>
+          <button id="loginButton" class="art-submit" type="submit" aria-label="Sign in">
+            <span class="visually-hidden">Sign in</span>
           </button>
-          <p id="loginMessage" class="login-message" role="status" aria-live="polite"></p>
+          <p id="loginMessage" class="login-message art-login-message" role="status" aria-live="polite"></p>
         </form>
-        <div class="login-security"><span>♢</span> Authorized personnel only</div>
-        <p class="login-footer-note">PREMIUM WINERY LAB MANAGEMENT</p>
       </section>
       <div class="login-credit">FRATELLI VINEYARDS <span>·</span> DESIGNED BY AKASH BHALKE</div>
     </main>
@@ -155,6 +143,37 @@ function createLoginScreen() {
     $("togglePassword").setAttribute("aria-label", show ? "Hide password" : "Show password");
   });
   $("loginForm").addEventListener("submit", handleLogin);
+}
+
+/* Cinematic transition: the login art recedes, the vineyard advances,
+   then the screen briefly fades to black before the dashboard appears. */
+function transitionToDashboard() {
+  return new Promise((resolve) => {
+    const stage = document.querySelector(".login-stage");
+    if (!stage) {
+      createDashboard();
+      resolve();
+      return;
+    }
+
+    const zoom = document.createElement("div");
+    zoom.className = "depth-zoom-overlay";
+    zoom.innerHTML = '<img src="assets/login-vineyard.webp" alt="">';
+    document.body.appendChild(zoom);
+    document.body.classList.add("login-transitioning");
+
+    window.setTimeout(() => {
+      document.body.classList.add("screen-blackout");
+    }, 620);
+
+    window.setTimeout(() => {
+      createDashboard();
+      document.body.classList.remove("login-transitioning", "screen-blackout");
+      document.body.classList.add("dashboard-enter");
+      window.setTimeout(() => document.body.classList.remove("dashboard-enter"), 700);
+      resolve();
+    }, 1050);
+  });
 }
 
 /* =========================================================
@@ -223,7 +242,7 @@ async function handleLogin(event) {
       throw new Error("Employee ID does not match this account.");
     }
 
-    createDashboard();
+    await transitionToDashboard();
 
   } catch (error) {
     message.textContent = error.message || "Login failed.";
