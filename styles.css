@@ -178,3 +178,70 @@ body.dashboard-enter{animation:dashboard-reveal .58s ease both}
   body.login-transitioning .depth-zoom-overlay img,
   body.dashboard-enter{animation:none!important;transition:none!important}
 }
+
+/* =========================================
+   LOGOUT REVERSE DEPTH ZOOM
+   ========================================= */
+
+body.dashboard-exit > header,
+body.dashboard-exit > main,
+body.dashboard-exit > footer {
+  animation: dashboard-zoom-out 650ms ease-in forwards;
+  transform-origin: center center;
+}
+
+@keyframes dashboard-zoom-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.78);
+    filter: brightness(0.1);
+  }
+}
+
+/* Login screen returns */
+
+body.login-return .login-artwork {
+  animation: login-zoom-forward 1100ms
+    cubic-bezier(.16,.72,.22,1) both;
+}
+
+@keyframes login-zoom-forward {
+  0% {
+    opacity: 0;
+    transform: scale(1.28);
+    filter: blur(8px);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(.96);
+    filter: blur(1px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Black cinematic transition */
+
+body.dashboard-exit {
+  background: #050505;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.dashboard-exit > header,
+  body.dashboard-exit > main,
+  body.dashboard-exit > footer,
+  body.login-return .login-artwork {
+    animation: none !important;
+  }
+}
